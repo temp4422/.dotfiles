@@ -965,7 +965,7 @@
           "type": "basic"
         },
         {
-          "description": "AI assistant ChatGPT",
+          "description": "AI assistant ChatGPT, Gemini",
           "from": {
             "key_code": "z",
             "modifiers": {
@@ -974,7 +974,7 @@
           },
           "to": [
             {
-              "shell_command": "open -b com.openai.codex"
+              "shell_command": "open -b com.google.antigravity"
             }
           ],
           "type": "basic"
