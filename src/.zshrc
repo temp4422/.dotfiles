@@ -202,3 +202,6 @@ if [[ ":$FPATH:" != *":/Users/user/.zsh/completions:"* ]]; then export FPATH="/U
 
 # WezTerm
 export PATH="$PATH:/Applications/WezTerm.app/Contents/MacOS"
+
+# Antigravity CLI
+export PATH="/Users/user/.local/bin:$PATH"
