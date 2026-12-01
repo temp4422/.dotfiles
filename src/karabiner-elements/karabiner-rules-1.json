@@ -1068,21 +1068,6 @@
             }
           ],
           "type": "basic"
-        },
-        {
-          "description": "Windows",
-          "from": {
-            "key_code": "n",
-            "modifiers": {
-              "mandatory": ["right_command"]
-            }
-          },
-          "to": [
-            {
-              "shell_command": "open -b com.parallels.winapp.8c4731f1a5288444bb2510ff8d967cc3.8ff3df57d4d3410caeb5ed1beb52e261.fs"
-            }
-          ],
-          "type": "basic"
         }
       ]
     },
