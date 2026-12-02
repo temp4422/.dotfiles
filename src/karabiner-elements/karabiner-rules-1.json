@@ -1040,6 +1040,21 @@
           "type": "basic"
         },
         {
+          "description": "Gemini",
+          "from": {
+            "key_code": "n",
+            "modifiers": {
+              "mandatory": ["right_command"]
+            }
+          },
+          "to": [
+            {
+              "shell_command": "open -b com.google.GeminiMacOS"
+            }
+          ],
+          "type": "basic"
+        },
+        {
           "description": "YouTube Music",
           "from": {
             "key_code": "y",
@@ -1433,8 +1448,7 @@
           },
           "to": [
             {
-              "key_code": "s",
-              "modifiers": ["left_control"]
+              "key_code": "vk_none"
             }
           ],
           "type": "basic"
