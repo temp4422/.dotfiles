@@ -54,6 +54,8 @@ function module.apply_to_config(config)
     { key = 'RightArrow', mods = 'CMD|OPT',   action = act.ActivatePaneDirection 'Right' },
     -- Search history
     { key = 'r',          mods = 'CMD|SHIFT', action = act.SendKey { key = 'r', mods = 'OPT' } },
+    -- Undo. Fix cmd+z trigger POSIX suspend signal (SIGTSTP)
+    { key = 'z',          mods = 'CMD',       action = act.SendString '\x1f' },
     -- Redo
     { key = 'z',          mods = 'CMD|SHIFT', action = act.SendKey { key = 'z', mods = 'OPT' } },
     -- action = act.SendString("\x1bz")

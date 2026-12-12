@@ -246,9 +246,10 @@ zle -N zle-clear-scrollback-buffer
 bindkey '^k' zle-clear-scrollback-buffer
 
 # Undo cmd-z -> ctrl-z
-bindkey "^z" undo
+# Fix in wezterm keybinds.lua: send standard terminal undo byte (\x1f, equal to Ctrl+_)
+# bindkey "^z" undo
 
-# Redo cmd-shift-z -> escape-z (set in iterm2)
+# Redo cmd-shift-z -> escape-z
 bindkey "^[z" redo
 
 #endregion
