@@ -36,6 +36,9 @@ setopt noflowcontrol
 # Enable comments with '#'
 setopt interactivecomments
 
+# Disable Zsh partial-line '%' indicator (prevents stray '%' on terminal startup resize)
+unsetopt prompt_sp
+
 # Set language locale
 export LANG=en_US.UTF-8
 
