@@ -189,9 +189,9 @@ export PATH="/Library/Frameworks/Python.framework/Versions/3.12/bin:$PATH"
 
 # deno
 export PATH="/Users/user/.deno/bin:$PATH"
-. "/Users/user/.deno/env"
+# . "/Users/user/.deno/env"
 # Add deno completions to search path
-if [[ ":$FPATH:" != *":/Users/user/.zsh/completions:"* ]]; then export FPATH="/Users/user/.zsh/completions:$FPATH"; fi
+# if [[ ":$FPATH:" != *":/Users/user/.zsh/completions:"* ]]; then export FPATH="/Users/user/.zsh/completions:$FPATH"; fi
 
 # Docker
 # # The following lines have been added by Docker Desktop to enable Docker CLI completions.
@@ -201,7 +201,10 @@ if [[ ":$FPATH:" != *":/Users/user/.zsh/completions:"* ]]; then export FPATH="/U
 # # End of Docker CLI completions
 
 # WezTerm
-export PATH="$PATH:/Applications/WezTerm.app/Contents/MacOS"
+export PATH="/Applications/WezTerm.app/Contents/MacOS:$PATH"
 
-# Antigravity CLI
+# Codex, Antigravity CLI
 export PATH="/Users/user/.local/bin:$PATH"
+
+# OpenCode
+export PATH="/Users/user/.opencode/bin:$PATH"
