@@ -50,9 +50,9 @@ export LANG=en_US.UTF-8
 #export OPENER=/usr/bin/xdg-open
 
 # Set history options
-setopt histignorealldups sharehistory
-HISTSIZE=100000
-SAVEHIST=100000
+setopt histignorealldups inc_append_history
+HISTSIZE=50000
+SAVEHIST=50000
 HISTFILE=~/.config/.zsh_history
 
 # Use modern completion system, otherwise by default will be used old one
