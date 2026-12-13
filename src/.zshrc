@@ -56,7 +56,14 @@ SAVEHIST=100000
 HISTFILE=~/.config/.zsh_history
 
 # Use modern completion system, otherwise by default will be used old one
-autoload -Uz compinit; compinit
+autoload -Uz compinit
+# Cache compinit once per day
+if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
+  compinit
+else
+  compinit -C
+fi
+
 # Chose completion options
 zstyle ':completion:*' menu select
 # Use colors: set variable and use in completion system https://linuxhint.com/ls_colors_bash/
@@ -77,8 +84,16 @@ source $HOME/.dotfiles/src/widgets.zsh
 ###############################################################################
 source $HOME/.dotfiles/src/.zsh_aliases
 
-# Homebrew: Set PATH, MANPATH, etc., for Homebrew.
-eval "$(/opt/homebrew/bin/brew shellenv)"
+# Homebrew
+# Set PATH, MANPATH, etc., for Homebrew.
+# eval "$(/opt/homebrew/bin/brew shellenv)"
+# Inline Homebrew environment variables
+export HOMEBREW_PREFIX="/opt/homebrew"
+export HOMEBREW_CELLAR="/opt/homebrew/Cellar"
+export HOMEBREW_REPOSITORY="/opt/homebrew"
+export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+export MANPATH="/opt/homebrew/share/man${MANPATH+:$MANPATH}:"
+export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
 
 # vim
 export VIMINIT="source ~/.config/.vimrc"
