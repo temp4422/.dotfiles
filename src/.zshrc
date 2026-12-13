@@ -57,12 +57,19 @@ HISTFILE=~/.config/.zsh_history
 
 # Use modern completion system, otherwise by default will be used old one
 autoload -Uz compinit
-# Cache compinit once per day
-if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
-  compinit
-else
-  compinit -C
-fi
+# Cache compinit once per day (compile dump for fast loads)
+() {
+  setopt localoptions extendedglob
+  local zcd=${ZDOTDIR:-$HOME}/.zcompdump
+  local -a stale=(${zcd}(#qN.mh+24))
+  if [[ ! -f $zcd ]] || (( $#stale )); then
+    compinit -d "$zcd"
+    zcompile "$zcd"
+  else
+    compinit -C -d "$zcd"
+    [[ ! -f ${zcd}.zwc || $zcd -nt ${zcd}.zwc ]] && zcompile "$zcd"
+  fi
+}
 
 # Chose completion options
 zstyle ':completion:*' menu select
@@ -113,7 +120,13 @@ export FZF_DEFAULT_OPTS='--ansi --height 80% --history-size=1000 --layout=revers
 ###############################################################################
 #Path to the fasd data file, default "$HOME/.fasd". #$_FASD_DATA
 export _FASD_DATA=$HOME/.config/.fasd
-eval "$(fasd --init zsh-hook)" # minimal zsh setup
+#eval "$(fasd --init zsh-hook)" # minimal zsh setup
+# Inlined output of `fasd --init zsh-hook` to avoid subprocess on startup
+_fasd_preexec() {
+  { fasd --proc $(fasd --sanitize "$2") } >> "/dev/null" 2>&1
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook preexec _fasd_preexec
 # eval "$(fasd --init auto)"
 #bindkey '^k^i' fasd-complete # test autocomplete
 # Cache fasd list on shell startup in background after 5 seconds
@@ -121,6 +134,7 @@ eval "$(fasd --init zsh-hook)" # minimal zsh setup
 
 # zsh-autosuggestions
 ##############################################################################
+ZSH_AUTOSUGGEST_MANUAL_REBIND=1
 source ~/.config/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 # tmux

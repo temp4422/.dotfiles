@@ -12,50 +12,58 @@ RPROMPT="%F{8}${SSH_TTY:+%n@%m}%f"    # Display username if connected via SSH
 # Example: $VAR, $(( expression )), % - escapes, etc.
 setopt prompt_subst
 
-# Load required modules
-autoload -Uz vcs_info
+zmodload zsh/datetime
 
-# Set vcs_info parameters
-zstyle ':vcs_info:*' enable hg bzr git
-zstyle ':vcs_info:*:*' unstagedstr '!'
-zstyle ':vcs_info:*:*' stagedstr '+'
-zstyle ':vcs_info:*:*' formats "$FX[bold]%r$FX[no-bold]/%S" "%s:%b" "%%u%c"
-zstyle ':vcs_info:*:*' actionformats "$FX[bold]%r$FX[no-bold]/%S" "%s:%b" "%u%c (%a)"
-zstyle ':vcs_info:*:*' nvcsformats "%~" "" ""
-
-# Fastest possible way to check if repo is dirty
-git_dirty() {
-  # Check if we're in a git repo
-  command git rev-parse --is-inside-work-tree &>/dev/null || return
-  # Check if it's dirty
-  command git diff --quiet --ignore-submodules HEAD &>/dev/null; [ $? -eq 1 ] && echo "*"
-}
-
-# Display information about the current repository
+# Display information about the current directory / git repository (pure Zsh + single git diff)
 repo_information() {
-  # echo "%F{blue}${vcs_info_msg_0_%%/.} %F{8}$vcs_info_msg_1_`git_dirty` $vcs_info_msg_2_%f"
-  echo "%F{cyan}${vcs_info_msg_0_%%/.} %F{8}$vcs_info_msg_1_`git_dirty` $vcs_info_msg_2_%f"
+  local dir=$PWD root="" gitdir=""
+  while [[ $dir != / ]]; do
+    if [[ -e $dir/.git ]]; then
+      root=$dir
+      gitdir=$dir/.git
+      break
+    fi
+    dir=${dir:h}
+  done
+  if [[ -z $root ]]; then
+    REPLY="%F{cyan}%~%f"
+    return
+  fi
+  if [[ -f $gitdir ]]; then
+    local line
+    IFS= read -r line < "$gitdir"
+    gitdir=${line#gitdir: }
+    [[ $gitdir != /* ]] && gitdir=$root/$gitdir
+  fi
+  local head="" branch=""
+  [[ -r $gitdir/HEAD ]] && IFS= read -r head < "$gitdir/HEAD"
+  if [[ $head == ref:\ refs/heads/* ]]; then
+    branch=${head#ref: refs/heads/}
+  else
+    branch=${head[1,7]}
+  fi
+  local dirty=""
+  command git diff --quiet --ignore-submodules HEAD &>/dev/null
+  (( $? == 1 )) && dirty="*"
+  REPLY="%F{cyan}${root:t}${PWD#$root} %F{8}git:${branch}${dirty}%f"
 }
 
-# Displays the exec time of the last command if set threshold was exceeded
-cmd_exec_time() {
-  local stop=`date +%s`
-  local start=${cmd_timestamp:-$stop}
-  let local elapsed=$stop-$start
-  [ $elapsed -gt 2 ] && echo ${elapsed}s
-}
-
-# Get the initial timestamp for cmd_exec_time
+# Get the initial timestamp for command execution time
 preexec() {
-  cmd_timestamp=`date +%s`
+  cmd_timestamp=$EPOCHSECONDS
 }
 
 # Output additional information about paths, repos and exec time
 precmd() {
   setopt localoptions nopromptsubst
-  vcs_info # Get version control info before we start outputting stuff
-  print -P "\n$(repo_information) %F{yellow}$(cmd_exec_time)%f"
-  unset cmd_timestamp #Reset cmd exec time.
+  local exec_time=""
+  if (( ${+cmd_timestamp} )); then
+    local elapsed=$(( EPOCHSECONDS - cmd_timestamp ))
+    (( elapsed > 2 )) && exec_time=" %F{yellow}${elapsed}s%f"
+    unset cmd_timestamp
+  fi
+  repo_information
+  print -P "\n${REPLY}${exec_time}"
 }
 #endregion
 
