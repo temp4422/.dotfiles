@@ -130,7 +130,7 @@ add-zsh-hook preexec _fasd_preexec
 # eval "$(fasd --init auto)"
 #bindkey '^k^i' fasd-complete # test autocomplete
 # Cache fasd list on shell startup in background after 5 seconds
-($(sleep 5; fasd -Rl > ~/.config/.fasd_cache) &) # Use subshell to get rid of the job control messages. A command enclosed in $(...) is replaced with its output.
+{ sleep 5; fasd -Rl > ~/.config/.fasd_cache; } </dev/null >/dev/null 2>&1 &| # Redirect stdio and disown so piped shells do not block for 5s and no job control messages appear
 
 # zsh-autosuggestions
 ##############################################################################
