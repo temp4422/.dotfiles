@@ -5,7 +5,9 @@
 
 # Define prompt
 # PROMPT="%(?.%F{magenta}.%F{red})❯%f " # Display a red prompt char on failure
-PROMPT="%(?.%F{green}.%F{red})❯%f " # Display a red prompt char on failure
+_prompt_status_color="%F{green}"
+_prompt_info=""
+PROMPT=$'\n${_prompt_info}\n${_prompt_status_color}❯%f ' # Display a red prompt char on failure
 RPROMPT="%F{8}${SSH_TTY:+%n@%m}%f"    # Display username if connected via SSH
 
 # Enable parameter expansion, command substitution, and arithmetic expansion inside the prompt string
@@ -14,7 +16,41 @@ setopt prompt_subst
 
 zmodload zsh/datetime
 
-# Display information about the current directory / git repository (pure Zsh + single git diff)
+_git_async_fd=0
+_git_last_root=""
+_git_last_dirty=""
+_git_cur_root=""
+_git_cur_prefix=""
+_git_cur_exec_time=""
+
+_git_async_cancel() {
+  if (( _git_async_fd )); then
+    zle -F $_git_async_fd 2>/dev/null
+    exec {_git_async_fd}<&- 2>/dev/null
+    _git_async_fd=0
+  fi
+}
+
+_git_dirty_callback() {
+  local fd=$1 code=""
+  IFS= read -r code <&$fd
+  zle -F $fd 2>/dev/null
+  exec {fd}<&- 2>/dev/null
+  if (( fd == _git_async_fd )); then
+    _git_async_fd=0
+    local dirty=""
+    (( code == 1 )) && dirty="*"
+    _git_last_root=$_git_cur_root
+    _git_last_dirty=$dirty
+    local next_info="${_git_cur_prefix}${dirty}%f${_git_cur_exec_time}"
+    if [[ $next_info != $_prompt_info ]]; then
+      _prompt_info=$next_info
+      zle .reset-prompt
+    fi
+  fi
+}
+
+# Display information about the current directory / git repository (pure Zsh + async git diff)
 repo_information() {
   local dir=$PWD root="" gitdir=""
   while [[ $dir != / ]]; do
@@ -26,6 +62,9 @@ repo_information() {
     dir=${dir:h}
   done
   if [[ -z $root ]]; then
+    _git_cur_root=""
+    _git_last_root=""
+    _git_last_dirty=""
     REPLY="%F{cyan}%~%f"
     return
   fi
@@ -42,28 +81,40 @@ repo_information() {
   else
     branch=${head[1,7]}
   fi
+  local rel=${PWD#$root}
+  local safe_path="${${root:t}//\%/%%}${rel//\%/%%}"
+  local safe_branch="${branch//\%/%%}"
   local dirty=""
-  command git diff --quiet --ignore-submodules HEAD &>/dev/null
-  (( $? == 1 )) && dirty="*"
-  REPLY="%F{cyan}${root:t}${PWD#$root} %F{8}git:${branch}${dirty}%f"
+  [[ $root == $_git_last_root ]] && dirty=$_git_last_dirty
+  _git_cur_root=$root
+  _git_cur_prefix="%F{cyan}${safe_path} %F{8}git:${safe_branch}"
+  REPLY="${_git_cur_prefix}${dirty}%f"
 }
 
 # Get the initial timestamp for command execution time
 preexec() {
+  _git_async_cancel
   cmd_timestamp=$EPOCHSECONDS
 }
 
 # Output additional information about paths, repos and exec time
 precmd() {
-  setopt localoptions nopromptsubst
+  local last_status=$?
+  (( last_status == 0 )) && _prompt_status_color="%F{green}" || _prompt_status_color="%F{red}"
+  _git_async_cancel
   local exec_time=""
   if (( ${+cmd_timestamp} )); then
     local elapsed=$(( EPOCHSECONDS - cmd_timestamp ))
-    (( elapsed > 2 )) && exec_time=" %F{yellow}${elapsed}s%f"
+    (( elapsed > 0 )) && exec_time=" %F{yellow}${elapsed}s%f"
     unset cmd_timestamp
   fi
   repo_information
-  print -P "\n${REPLY}${exec_time}"
+  _git_cur_exec_time=$exec_time
+  _prompt_info="${REPLY}${exec_time}"
+  if [[ -n $_git_cur_root && -o zle ]]; then
+    exec {_git_async_fd}< <(command git diff --quiet --ignore-submodules HEAD &>/dev/null; print $?)
+    zle -F $_git_async_fd _git_dirty_callback
+  fi
 }
 #endregion
 
@@ -184,18 +235,25 @@ my-zle-exit () {
 }
 zle -N my-zle-exit
 
+_stty_intr_off=0
 zle-pre-cmd() {
   # We are now in buffer editing mode. Clear the interrupt combo `Ctrl + C` by setting it to the null character, so it
   # can be used as the copy-to-clipboard key instead
   # stty intr "^@" # IMPORTANT! interfere with Powerlevel10k Instant prompt
   # FIX! https://github.com/romkatv/powerlevel10k/issues/388#issuecomment-567679874
-  stty intr "^@" <$TTY >$TTY
+  if (( ! _stty_intr_off )) && [[ -n $TTY && -r $TTY ]]; then
+    stty intr "^@" <$TTY >$TTY
+    _stty_intr_off=1
+  fi
 }
 precmd_functions=("zle-pre-cmd" ${precmd_functions[@]})
 
 zle-pre-exec() {
   # We are now out of buffer editing mode. Restore the interrupt combo `Ctrl + C`.
-  stty intr "^C"
+  if (( _stty_intr_off )) && [[ -n $TTY && -r $TTY ]]; then
+    stty intr "^C" <$TTY >$TTY
+    _stty_intr_off=0
+  fi
 }
 preexec_functions=("zle-pre-exec" ${preexec_functions[@]})
 

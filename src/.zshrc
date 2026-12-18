@@ -124,7 +124,7 @@ export _FASD_DATA=$HOME/.config/.fasd
 #eval "$(fasd --init zsh-hook)" # minimal zsh setup
 # Inlined output of `fasd --init zsh-hook` to avoid subprocess on startup
 _fasd_preexec() {
-  { fasd --proc $(fasd --sanitize "$2") } >> "/dev/null" 2>&1
+  { fasd --proc $(fasd --sanitize "$2") } </dev/null >/dev/null 2>&1 &|
 }
 autoload -Uz add-zsh-hook
 add-zsh-hook preexec _fasd_preexec
