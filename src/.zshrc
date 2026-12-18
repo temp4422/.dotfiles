@@ -64,6 +64,7 @@ autoload -Uz compinit
   local -a stale=(${zcd}(#qN.mh+24))
   if [[ ! -f $zcd ]] || (( $#stale )); then
     compinit -d "$zcd"
+    touch "$zcd"
     zcompile "$zcd"
   else
     compinit -C -d "$zcd"
@@ -210,8 +211,16 @@ nvm() {
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
-# bun completions
-[ -s "/Users/user/.bun/_bun" ] && source "/Users/user/.bun/_bun"
+# bun completions (lazy-loaded on first `bun <Tab>`)
+#[ -s "/Users/user/.bun/_bun" ] && source "/Users/user/.bun/_bun"
+if [[ -s "$BUN_INSTALL/_bun" ]]; then
+  _bun_lazy() {
+    unfunction _bun_lazy
+    source "$BUN_INSTALL/_bun"
+    _bun "$@"
+  }
+  compdef _bun_lazy bun
+fi
 
 # Selenium testing
 #export PATH=$PATH:/Users/user/dev/selenium-testing
