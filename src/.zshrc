@@ -45,7 +45,7 @@ export LANG=en_US.UTF-8
 # Set environment variables
 #export PATH=/home/user:/bin:/usr/bin:/usr/local/bin:${PATH}
 #export SHELL=/usr/bin/zsh
-#export EDITOR=/usr/bin/vim # !!! Interfere tmux copy-mode
+export EDITOR=/usr/bin/vim # Could interfere tmux copy-mode
 #export PAGER=/usr/bin/less
 #export OPENER=/usr/bin/xdg-open
 

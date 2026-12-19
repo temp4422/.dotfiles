@@ -1,4 +1,4 @@
-set viminfo+=n~/.config/.viminfo
+set viminfofile=~/.config/.viminfo
 syntax on
 set number
 set showcmd
@@ -32,12 +32,12 @@ inoremap <c-f> <Esc>/
 vnoremap <c-f> <Esc>/
 
 "save
-nnoremap <c-s> :w<CR> "normal mode: save
-inoremap <c-s> <Esc>:w<CR> "insert mode: escape to normal and save
-vnoremap <c-s> <Esc>:w<CR> "visual mode: escape to normal and save
-
-"next search
-map <CR> n "Enter
+"normal mode: save
+nnoremap <c-s> :w<CR>
+"insert mode: escape to normal and save
+inoremap <c-s> <Esc>:w<CR>
+"visual mode: escape to normal and save
+vnoremap <c-s> <Esc>:w<CR>
 
 "undo
 nnoremap <c-z> u
@@ -60,7 +60,7 @@ nnoremap <c-c> yy
 vnoremap <c-c> y
 
 "paste
-nnoremap <c-v> pp
+nnoremap <c-v> p
 "inoremap <c-v> <Esc>pi
 vnoremap <c-v> p
 
