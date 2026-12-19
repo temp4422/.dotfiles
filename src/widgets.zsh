@@ -26,7 +26,7 @@ _git_cur_exec_time=""
 _git_async_cancel() {
   if (( _git_async_fd )); then
     zle -F $_git_async_fd 2>/dev/null
-    exec {_git_async_fd}<&- 2>/dev/null
+    { exec {_git_async_fd}<&-; } 2>/dev/null
     _git_async_fd=0
   fi
 }
@@ -35,7 +35,7 @@ _git_dirty_callback() {
   local fd=$1 code=""
   IFS= read -r code <&$fd
   zle -F $fd 2>/dev/null
-  exec {fd}<&- 2>/dev/null
+  { exec {fd}<&-; } 2>/dev/null
   if (( fd == _git_async_fd )); then
     _git_async_fd=0
     local dirty=""
